@@ -2325,8 +2325,19 @@
       to { transform: none; opacity: 1; }
     }
 
-    .report-actions { display: flex; gap: 10px; margin-top: 14px; }
-    .report-actions .btn-copy-issues { flex: 1; min-height: 44px; font-size: 14.5px; color: var(--text); background: var(--glass-subtle); border-color: var(--border-strong); }
+    .sheet-scroll { max-height: min(62vh, 560px); overflow-y: auto; overscroll-behavior: contain; margin: 0 -4px 14px; padding: 0 4px; }
+    .left-btn { width: 100%; min-height: 46px; margin: 0 0 12px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; border-radius: 16px; border: 1px solid var(--border-strong); background: var(--glass-subtle); color: var(--text); font: 700 15px/1 inherit; font-family: inherit; cursor: pointer; }
+    .left-btn[hidden] { display: none; }
+    .left-btn b { min-width: 28px; padding: 5px 9px; border-radius: 99px; background: var(--amber); color: #1a1000; font-size: 14px; text-align: center; }
+    #screen-done .left-btn { margin: 0 0 14px; min-height: 52px; }
+    .sheet-empty { padding: 26px 0; text-align: center; color: var(--text-secondary); font-size: 14.5px; }
+    .hist-row { width: 100%; padding: 13px 2px; display: flex; align-items: center; gap: 12px; text-align: left; border: 0; border-top: 1px solid var(--divider); background: none; color: var(--text); font-family: inherit; cursor: pointer; }
+    .hist-row:first-child { border-top: 0; }
+    .hist-row > span:first-child { flex: 1; min-width: 0; }
+    .hist-row strong { display: block; font-size: 15.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hist-row small { display: block; margin-top: 3px; font-size: 13px; color: var(--text-secondary); }
+    .hist-state { flex: none; font-size: 14px; font-weight: 700; color: var(--text-secondary); }
+    .hist-state.is-done { color: var(--green); }
 
     @media (max-height: 740px) {
       .pick-card, .deck-card-2 { padding: 0 0 12px; }
@@ -2579,6 +2590,7 @@
           Bereit
         </div>
         <div class="header-actions">
+          <button class="glass-icon-btn" id="btnHistoryEmpty" title="Verlauf" aria-label="Verlauf"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l3.5 2"></path></svg></button>
           <button class="glass-icon-btn theme-toggle" aria-label="Theme umschalten"></button>
         </div>
       </div>
@@ -2630,6 +2642,7 @@
           </div>
         </div>
         <div class="header-actions">
+          <button class="glass-icon-btn" id="btnHistoryList" title="Verlauf" aria-label="Verlauf"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l3.5 2"></path></svg></button>
           <button class="glass-icon-btn" id="btnScanHeader" title="Neuen QR-Code scannen" aria-label="Neuen QR-Code scannen">
             <svg viewBox="0 0 24 24">
               <path d="M3 7V5a2 2 0 0 1 2-2h2"></path>
@@ -2662,6 +2675,7 @@
         <div class="cat-counts num" id="catCounts"></div>
         </div>
       </div>
+      <div style="padding:0 18px;"><button type="button" class="left-btn" id="btnLeftList" hidden><span>Nach links geswiped</span><b class="num"></b></button></div>
 
       <div class="segmented-wrap">
         <div class="segmented" id="segmentedControl">
@@ -2832,22 +2846,12 @@
             <div class="stat-lbl">Artikel gepickt</div>
           </div>
           <div class="stat-box">
-            <div class="stat-val num" id="doneDuration">0:00</div>
-            <div class="stat-lbl">Dauer</div>
+            <div class="stat-val num" id="donePieces">0</div>
+            <div class="stat-lbl">Stück gepickt</div>
           </div>
         </div>
 
-        <!-- Feature 5: Reported Issues Summary -->
-        <div class="issues-summary-card" id="issuesSummaryCard">
-          <div class="issues-summary-head">
-            <div class="issues-summary-title" id="issuesSummaryTitle">Rückmeldungen (0)</div>
-          </div>
-          <div id="issuesSummaryList"></div>
-          <div class="report-actions">
-            <button type="button" class="btn-copy-issues" id="btnShareIssues">An PC senden</button>
-            <button type="button" class="btn-copy-issues btn-morph-save" id="btnCopyIssues">Kopieren</button>
-          </div>
-        </div>
+        <button type="button" class="left-btn" id="btnLeftDone" hidden><span>Nach links geswiped ansehen</span><b class="num"></b></button>
 
         <button class="btn-ios-green btn-beam" id="btnScanDone">
           <span class="beam" aria-hidden="true"><i></i></span>
@@ -2937,6 +2941,28 @@
       <button type="button" class="btn-ios-glass" id="btnCancelIssue" style="margin-top:10px;min-height:46px;">
         Abbrechen
       </button>
+    </div>
+  </div>
+
+  <!-- Übersicht: alles, was nach links geswiped wurde -->
+  <div class="sheet-backdrop" id="leftSheet">
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-label="Nach links geswiped">
+      <div class="sheet-handle"></div>
+      <h3 class="sheet-title">Nach links geswiped</h3>
+      <div class="sheet-sub" id="leftSheetSub"></div>
+      <div class="sheet-scroll" id="leftSheetList"></div>
+      <button type="button" class="btn-ios-glass" data-close-sheet style="min-height:46px;">Schließen</button>
+    </div>
+  </div>
+
+  <!-- Verlauf der gescannten Listen -->
+  <div class="sheet-backdrop" id="historySheet">
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-label="Verlauf">
+      <div class="sheet-handle"></div>
+      <h3 class="sheet-title">Verlauf</h3>
+      <div class="sheet-sub">Antippen, um eine Liste wieder zu öffnen</div>
+      <div class="sheet-scroll" id="historyList"></div>
+      <button type="button" class="btn-ios-glass" data-close-sheet style="min-height:46px;">Schließen</button>
     </div>
   </div>
 
@@ -13082,6 +13108,8 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       const STORAGE_KEY = 'pickliste_ios_state_v2';
       const THEME_KEY = 'pickliste_ios_theme_v1';
       const GROUP_KEY = 'pickliste_ios_group_v1';
+      const HISTORY_KEY = 'pickliste_ios_history_v1';
+      const HISTORY_MAX = 40;
 
       const SUN_SVG = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>';
       const MOON_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>';
@@ -13100,7 +13128,9 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         filter: 'all',
         search: '',
         groupByAisle: localStorage.getItem(GROUP_KEY) === '1',
-        pickStartedAt: null
+        listId: '',
+        loadedAt: 0,
+        isDemo: false
       };
 
       const $ = (id) => document.getElementById(id);
@@ -13261,50 +13291,115 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       })();
 
       /* ============ PERSISTENCE ============ */
+      function snapshotState() {
+        return {
+          listId: state.listId,
+          loadedAt: state.loadedAt,
+          isDemo: state.isDemo,
+          title: state.title,
+          time: state.time,
+          items: state.items,
+          pickedIds: state.pickedIds,
+          queueIds: state.queueIds,
+          issues: state.issues,
+          statuses: state.statuses,
+          history: state.history
+        };
+      }
+
       function saveState() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({
-            title: state.title,
-            time: state.time,
-            items: state.items,
-            pickedIds: state.pickedIds,
-            queueIds: state.queueIds,
-            issues: state.issues,
-            statuses: state.statuses,
-            history: state.history,
-            pickStartedAt: state.pickStartedAt
-          }));
-        } catch (_) {}
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshotState())); } catch (_) {}
+      }
+
+      function applySnapshot(parsed) {
+        if (!parsed || !Array.isArray(parsed.items) || parsed.items.length === 0) return false;
+        state.listId = parsed.listId || newListId();
+        state.loadedAt = parsed.loadedAt || Date.now();
+        state.isDemo = !!parsed.isDemo;
+        state.title = parsed.title || 'Pickliste';
+        state.time = parsed.time || '';
+        state.items = parsed.items;
+        state.items.forEach((i) => { i.loc = fixExcelLoc(i.loc); });
+        state.pickedIds = Array.isArray(parsed.pickedIds) ? parsed.pickedIds : [];
+        state.queueIds = Array.isArray(parsed.queueIds) ? parsed.queueIds : [];
+        state.issues = parsed.issues && typeof parsed.issues === 'object' ? parsed.issues : {};
+        state.statuses = parsed.statuses && typeof parsed.statuses === 'object' ? parsed.statuses : {};
+        // Alte Listen: den entfernten Status „Bestellt“ wieder als offen führen
+        Object.keys(state.statuses).filter(id => !STATUS_META[state.statuses[id]]).forEach((id) => {
+          delete state.statuses[id];
+          state.pickedIds = state.pickedIds.filter(p => p !== id);
+        });
+        state.history = Array.isArray(parsed.history)
+          ? parsed.history.filter(h => h && state.pickedIds.includes(h.id))
+          : [];
+        rebuildQueue();
+        return true;
       }
 
       function loadSavedState() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return false;
-          const parsed = JSON.parse(raw);
-          if (!parsed || !Array.isArray(parsed.items) || parsed.items.length === 0) return false;
-          state.title = parsed.title || 'Pickliste';
-          state.time = parsed.time || '';
-          state.items = parsed.items;
-          state.items.forEach((i) => { i.loc = fixExcelLoc(i.loc); });
-          state.pickedIds = Array.isArray(parsed.pickedIds) ? parsed.pickedIds : [];
-          state.queueIds = Array.isArray(parsed.queueIds) ? parsed.queueIds : [];
-          state.issues = parsed.issues && typeof parsed.issues === 'object' ? parsed.issues : {};
-          state.pickStartedAt = parsed.pickStartedAt || null;
-          state.statuses = parsed.statuses && typeof parsed.statuses === 'object' ? parsed.statuses : {};
-          // Alte Listen: den entfernten Status „Bestellt“ wieder als offen führen
-          Object.keys(state.statuses).filter(id => !STATUS_META[state.statuses[id]]).forEach((id) => {
-            delete state.statuses[id];
-            state.pickedIds = state.pickedIds.filter(p => p !== id);
-          });
-          state.history = Array.isArray(parsed.history)
-            ? parsed.history.filter(h => h && state.pickedIds.includes(h.id))
-            : [];
-          rebuildQueue();
-          return true;
+          return applySnapshot(JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'));
         } catch (_) {
           return false;
         }
+      }
+
+      /* ============ VERLAUF ============ */
+      function newListId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+      function readHistory() {
+        try {
+          const list = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+          return Array.isArray(list) ? list.filter(h => h && h.listId && Array.isArray(h.items)) : [];
+        } catch (_) { return []; }
+      }
+
+      function writeHistory(list) {
+        // Speicher voll: älteste Listen weglassen, bis es passt
+        for (let n = Math.min(list.length, HISTORY_MAX); n >= 0; n--) {
+          try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, n))); return; } catch (_) {}
+        }
+      }
+
+      /* Aktuelle Liste in den Verlauf legen, bevor eine andere geöffnet wird */
+      function archiveCurrentList() {
+        if (!state.items.length || state.isDemo) return;
+        writeHistory([snapshotState()].concat(readHistory().filter(h => h.listId !== state.listId)));
+      }
+
+      function historyLists() {
+        const list = readHistory().filter(h => h.listId !== state.listId);
+        if (state.items.length && !state.isDemo) list.push(snapshotState());
+        return list.sort((a, b) => b.loadedAt - a.loadedAt);
+      }
+
+      function openHistorySheet() {
+        const day = new Intl.DateTimeFormat('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+        $('historyList').innerHTML = historyLists().map((h) => {
+          const done = h.pickedIds.length;
+          const left = Object.keys(h.statuses || {}).length;
+          const allDone = done === h.items.length;
+          return '<button type="button" class="hist-row" data-list="' + escapeHtml(h.listId) + '"><span><strong>' + escapeHtml(h.title) + '</strong><small class="num">' +
+            day.format(h.loadedAt) + (h.listId === state.listId ? ' · geöffnet' : '') + (left ? ' · ' + left + ' nach links' : '') + '</small></span>' +
+            '<span class="hist-state num' + (allDone ? ' is-done' : '') + '">' + (allDone ? '✓ ' : '') + done + ' / ' + h.items.length + '</span></button>';
+        }).join('') || '<div class="sheet-empty">Noch keine Listen gescannt.</div>';
+        $('historySheet').classList.add('open');
+      }
+
+      function openFromHistory(listId) {
+        $('historySheet').classList.remove('open');
+        if (listId !== state.listId) {
+          const entry = readHistory().find(h => h.listId === listId);
+          if (!entry) return;
+          archiveCurrentList();
+          if (!applySnapshot(entry)) return;
+          state.filter = 'all';
+          state.search = '';
+          $('searchInput').value = '';
+          $('btnClearSearch').classList.remove('visible');
+          saveState();
+        }
+        setScreen('list');
       }
 
       /* ============ NAVIGATION ============ */
@@ -13542,6 +13637,10 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
           showToast('QR-Code enthielt keine Artikel');
           return;
         }
+        archiveCurrentList();
+        state.listId = newListId();
+        state.loadedAt = Date.now();
+        state.isDemo = !!data.isDemo;
         state.title = data.title || 'Pickliste';
         state.time = data.time || '';
         state.items = data.items.map((it, idx) => ({
@@ -13558,7 +13657,6 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         state.search = '';
         $('searchInput').value = '';
         $('btnClearSearch').classList.remove('visible');
-        state.pickStartedAt = null;
         saveState();
         setScreen('list');
         showToast(state.items.length + ' Artikel geladen');
@@ -13571,6 +13669,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 
       function loadDemoList() {
         loadListPayload({
+          isDemo: true,
           title: 'Pickliste',
           time: '09:30',
           items: [
@@ -13688,6 +13787,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         $('summaryCount').innerHTML = '<span>' + pickedCount + '</span> / ' + total + ' erledigt';
         $('summaryPieces').textContent = openPieces + ' Stk. offen';
         renderRing($('listRing'));
+        renderLeftButtons();
         $('catCounts').innerHTML = CATEGORIES.map((c) => {
           const all = state.items.filter(i => getCategory(i.loc) === c).length;
           const open = openItemsInCategory(c).length;
@@ -13751,7 +13851,6 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         // Lagerort des angetippten Artikels zuerst; Erledigtes wird dabei wieder geöffnet
         if (state.pickedIds.includes(targetId)) reopenItem(targetId);
         rebuildQueue(targetId);
-        if (!state.pickStartedAt) state.pickStartedAt = Date.now();
         saveState();
         setScreen('pick');
       }
@@ -13910,9 +14009,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       $('btnStartPick').addEventListener('click', () => {
         if (state.queueIds.length === 0) {
           resetProgress();
-          state.pickStartedAt = null;
         }
-        if (!state.pickStartedAt) state.pickStartedAt = Date.now();
         saveState();
         setScreen('pick');
       });
@@ -14081,17 +14178,25 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         const desc = String(item.desc || '');
         const sku = String(item.sku || '').toUpperCase().replace(/\s+/g, '');
         const loc = locKey(item.loc);
-        // 1. Marke steht in der Bezeichnung
+        // 1. Marke steht in der Bezeichnung (HMD = Hyundai Merchandise)
         if (/aston\s*martin/i.test(desc)) return 'astonmartin';
         if (/\biveco\b/i.test(desc)) return 'iveco';
-        if (/\bhyundai\b/i.test(desc)) return 'hyundai';
+        if (/\b(hyundai|HMD)\b/i.test(desc)) return 'hyundai';
         if (/\bAMG\b/i.test(desc)) return 'amg';
         if (/mercedes|\bMB\b/i.test(desc)) return 'mercedes';
-        // 2. Aufbau der Artikelnummer
-        if (/^A\d{10}/.test(sku) || /^N\d{12}/.test(sku) || /^B6\d{7}/.test(sku) || /^W\d{12}/.test(sku) || /^Q58MBT/.test(sku)) return 'mercedes';
-        if (/^\d{6}[FS]\d{2}-\d{3}/.test(sku) || /^[A-Z]{2}\d{2}-[A-Z0-9]{5,6}-/.test(sku) || /^\d[A-Z]\d{2}-\d{6}-/.test(sku)) return 'astonmartin';
-        if (/^\d{5}[A-Z0-9]{5}[A-Z]{0,3}$/.test(sku) || /^9999?[A-Z]/.test(sku)) return 'hyundai';
-        // 3. Fester Lagerort der Marke
+        // 2. Aufbau der Artikelnummer. Q-Nummern gibt es bei allen Marken, dort zählt nur die Bezeichnung
+        if (/^HMD/.test(sku)) return 'hyundai';
+        if (!/^Q/.test(sku)) {
+          if (/^A\d{10}/.test(sku) || /^N\d{12}/.test(sku) || /^B6\d{7}/.test(sku) || /^W\d{12}/.test(sku)) return 'mercedes';
+          if (/^\d{6}[FS]\d{2}-\d{3}/.test(sku) || /^[A-Z]{2}\d{2}-[A-Z0-9]{5,6}-/.test(sku) || /^\d[A-Z]\d{2}-\d{6}-/.test(sku)) return 'astonmartin';
+          if (/^\d{5}[A-Z0-9]{5}[A-Z]{0,3}$/.test(sku) || /^9999?[A-Z]/.test(sku)) return 'hyundai';
+        }
+        // 3. Modellname in der Bezeichnung
+        if (/\b(tucson|kona|ioniq|santa\s?fe|bayon|staria|elantra|veloster|i[1-4]0|ix[235][05])\b/i.test(desc)) return 'hyundai';
+        if (/\b([ABCEGSV]-Klasse|GL[ABCES]|EQ[ABCESV]|sprinter|vito|citan|actros|atego|arocs|[WVXCS][12]\d{2})\b/i.test(desc)) return 'mercedes';
+        if (/\b(eurocargo|stralis|s-way)\b/i.test(desc)) return 'iveco';
+        if (/\b(vantage|DB1[12]|DBX|DBS|valkyrie)\b/i.test(desc)) return 'astonmartin';
+        // 4. Fester Lagerort der Marke
         if (loc === '13 ASM') return 'astonmartin';
         if (loc === '13 IVECO') return 'iveco';
         if (/^HYUNDAI/.test(loc)) return 'hyundai';
@@ -14805,7 +14910,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         window.addEventListener('pointercancel', onEnd);
       })();
 
-      /* ============ ABSCHLUSS-BERICHT ============ */
+      /* ============ ÜBERSICHT: NACH LINKS GESWIPED ============ */
       function getReportGroups() {
         const items = state.items
           .filter(it => state.pickedIds.includes(it.id))
@@ -14826,15 +14931,29 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         ].filter(g => g.items.length > 0);
       }
 
-      function buildIssueReportText() {
-        const lines = ['Bericht – ' + (state.title || 'Pickliste') + (state.time ? ' (' + state.time + ')' : '')];
-        getReportGroups().forEach((g) => {
-          lines.push('', g.title + ' (' + g.items.length + '):');
-          g.items.forEach((it) => {
-            lines.push('- ' + (it.loc || 'Ohne Lagerort') + ' | ' + it.sku + (it.desc ? ' | ' + it.desc : '') + ' | ' + g.text(it));
-          });
+      function renderLeftButtons() {
+        const count = getReportGroups().reduce((n, g) => n + g.items.length, 0);
+        ['btnLeftList', 'btnLeftDone'].forEach((id) => {
+          $(id).hidden = count === 0;
+          $(id).querySelector('b').textContent = String(count);
         });
-        return lines.join('\n');
+      }
+
+      function openLeftSheet() {
+        $('leftSheetSub').textContent = state.title + (state.time ? ' · Stand ' + state.time : '');
+        $('leftSheetList').innerHTML = getReportGroups().map(g =>
+          '<div class="report-group ' + g.cls + '">' +
+            badgeHtml(g.cls === 'st-empty' ? 'wait' : g.cls === 'st-missing' ? 'missing' : 'info', g.title + ' (' + g.items.length + ')', 'status-chip') +
+            g.items.map(it =>
+              '<div class="issue-line">' +
+                '<strong class="num">' + escapeHtml(it.loc || 'Ohne Lagerort') + ' · ' + escapeHtml(it.sku) + '</strong><br>' +
+                (it.desc ? '<span>' + escapeHtml(it.desc) + '</span><br>' : '') +
+                '<span>' + escapeHtml(g.text(it)) + '</span>' +
+              '</div>'
+            ).join('') +
+          '</div>'
+        ).join('');
+        $('leftSheet').classList.add('open');
       }
 
       /* ============ FLAGSHIP ANIMATION HELPERS ============ */
@@ -14885,24 +15004,6 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         setTimeout(() => { layer.innerHTML = ''; }, 1550);
       }
 
-      function triggerCopyMorph(btn, labelAfter) {
-        if (!btn) return;
-        clearTimeout(btn._mt);
-        btn.classList.remove('is-saved');
-        btn.classList.add('is-saving');
-        setTimeout(() => {
-          btn.classList.remove('is-saving');
-          btn.classList.add('is-saved');
-          const orig = btn.dataset.origLabel || btn.textContent;
-          btn.dataset.origLabel = orig;
-          btn.textContent = labelAfter;
-          btn._mt = setTimeout(() => {
-            btn.classList.remove('is-saved');
-            btn.textContent = orig;
-          }, 1700);
-        }, 260);
-      }
-
       function renderDone() {
         const missing = state.items.filter(it => state.statuses[it.id] === 'missing').length;
         const picked = state.items.length - missing;
@@ -14912,14 +15013,11 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
           ? 'Saubere Arbeit – die komplette Pickliste ist erledigt.'
           : picked + ' von ' + state.items.length + ' gepickt · ' + missing + ' nicht da';
         $('btnUndoDone').disabled = state.history.length === 0;
-        let dur = '0:00';
-        if (state.pickStartedAt) {
-          const secs = Math.max(1, Math.round((Date.now() - state.pickStartedAt) / 1000));
-          const m = Math.floor(secs / 60);
-          const s = secs % 60;
-          dur = m + ':' + (s < 10 ? '0' + s : s);
-        }
-        $('doneDuration').textContent = dur;
+        $('donePieces').textContent = String(state.items.reduce((sum, it) => {
+          if (state.statuses[it.id] === 'missing') return sum;
+          return sum + (state.issues[it.id] ? state.issues[it.id].foundQty : parseQtyNumber(it.qty));
+        }, 0));
+        renderLeftButtons();
 
         // Re-trigger SVG check draw & ripple rings cleanly
         const doneScreen = $('screen-done');
@@ -14928,47 +15026,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         doneScreen.classList.add('celebrate');
         spawnConfetti();
 
-        const groups = getReportGroups();
-        $('issuesSummaryCard').classList.toggle('visible', groups.length > 0);
-        $('issuesSummaryTitle').textContent = 'Rückmeldungen (' + groups.reduce((n, g) => n + g.items.length, 0) + ')';
-        $('issuesSummaryList').innerHTML = groups.map(g =>
-          '<div class="report-group ' + g.cls + '">' +
-            badgeHtml(g.cls === 'st-empty' ? 'wait' : g.cls === 'st-missing' ? 'missing' : 'info', g.title + ' (' + g.items.length + ')', 'status-chip') +
-            g.items.map(it =>
-              '<div class="issue-line">' +
-                '<strong class="num">' + escapeHtml(it.loc || 'Ohne Lagerort') + ' · ' + escapeHtml(it.sku) + '</strong><br>' +
-                '<span>' + escapeHtml(g.text(it)) + '</span>' +
-              '</div>'
-            ).join('') +
-          '</div>'
-        ).join('');
       }
-
-      $('btnShareIssues').hidden = typeof navigator.share !== 'function';
-      $('btnShareIssues').addEventListener('click', async () => {
-        try {
-          await navigator.share({ title: 'Bericht ' + (state.title || 'Pickliste'), text: buildIssueReportText() });
-        } catch (err) {
-          if (err.name !== 'AbortError') showToast('Senden nicht möglich – bitte kopieren');
-        }
-      });
-
-      $('btnCopyIssues').addEventListener('click', async () => {
-        const text = buildIssueReportText();
-        triggerCopyMorph($('btnCopyIssues'), '✓ Kopiert');
-        try {
-          await navigator.clipboard.writeText(text);
-          showToast('Bericht in Zwischenablage kopiert');
-        } catch (_) {
-          const ta = document.createElement('textarea');
-          ta.value = text;
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          document.body.removeChild(ta);
-          showToast('Bericht kopiert');
-        }
-      });
 
       /* Video 2: Gooey Morph Reset List Confirmation */
       (function setupMorphReset() {
@@ -14990,7 +15048,6 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
           e.stopPropagation();
           close();
           resetProgress();
-          state.pickStartedAt = null;
           saveState();
           shouldCascadeList = true;
           renderList();
@@ -15003,6 +15060,19 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       $('btnScanHeader').addEventListener('click', openScanner);
       $('btnScanDone').addEventListener('click', openScanner);
       $('btnDemo').addEventListener('click', loadDemoList);
+      $('btnHistoryEmpty').addEventListener('click', openHistorySheet);
+      $('btnHistoryList').addEventListener('click', openHistorySheet);
+      $('historyList').addEventListener('click', (e) => {
+        const row = e.target.closest('.hist-row');
+        if (row) openFromHistory(row.dataset.list);
+      });
+      $('btnLeftList').addEventListener('click', openLeftSheet);
+      $('btnLeftDone').addEventListener('click', openLeftSheet);
+      ['leftSheet', 'historySheet'].forEach((id) => {
+        $(id).addEventListener('click', (e) => {
+          if (e.target === $(id) || e.target.closest('[data-close-sheet]')) $(id).classList.remove('open');
+        });
+      });
       $('btnBackToList').addEventListener('click', () => setScreen('list'));
       $('btnReviewList').addEventListener('click', () => setScreen('list'));
       $('btnPick').addEventListener('click', () => commitAction('pick'));
