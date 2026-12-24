@@ -2117,11 +2117,13 @@
     [data-cat="kaefig"] { --cat: #7440EE; --cat-text: #B09AFF; }
     [data-cat="halle"]  { --cat: #0A7F8F; --cat-text: #45CBDC; }
     [data-cat="lager"]  { --cat: #0B63D1; --cat-text: #62AEFF; }
+    [data-cat="tisch"]  { --cat: #A85A08; --cat-text: #FFB866; }
     [data-cat="fertig"] { --cat: #14863A; --cat-text: #30D158; }
     html[data-theme="light"] { --card-solid: #FFFFFF; }
     html[data-theme="light"] [data-cat="kaefig"] { --cat-text: #6430DB; }
     html[data-theme="light"] [data-cat="halle"]  { --cat-text: #0A7381; }
     html[data-theme="light"] [data-cat="lager"]  { --cat-text: #0B63D1; }
+    html[data-theme="light"] [data-cat="tisch"]  { --cat-text: #96500A; }
 
     /* Karte als Regaletikett: farbiger Kopf mit Lagerort, darunter Menge und Artikel */
     .pick-card, .deck-card-2, .deck-card-3 {
@@ -14018,7 +14020,8 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       const CATEGORIES = [
         { key: 'kaefig', name: 'Käfig' },
         { key: 'halle', name: 'Halle' },
-        { key: 'lager', name: 'Lager' }     // alles Übrige, auch ohne Lagerort
+        { key: 'lager', name: 'Lager' },    // alles Übrige, auch ohne Lagerort
+        { key: 'tisch', name: 'Tisch' }     // Kundenbestellungen, liegen beim Mitarbeiter
       ];
       const KAEFIG_LOCS = new Set(['12', '12 EBAY', '13', '13 EBAY', '13 ASM', '13 IVECO', '13 LEGO', '13 HYM', 'ECOM']);
 
@@ -14027,6 +14030,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         if (KAEFIG_LOCS.has(key)) return CATEGORIES[0];
         // H1–H35 (auch H01) sowie SR 01 / SR 02 (auch SR 1, SR01)
         if (/^H ?0?([1-9]|[12]\d|3[0-5])$/.test(key) || /^SR ?0?[12]$/.test(key)) return CATEGORIES[1];
+        if (/^TISCH(?![A-ZÄÖÜ])/.test(key)) return CATEGORIES[3];
         return CATEGORIES[2];
       }
       function openItemsInCategory(cat) {
